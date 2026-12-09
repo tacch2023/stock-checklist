@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="交易门禁" />
+  <meta name="theme-color" content="#f5f6f8" id="themeColorMeta" />
+  <title>股票买卖标准门禁</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316a34a'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #f8f9fb;
+      --border: #e5e7eb;
+      --text: #111827;
+      --text-2: #4b5563;
+      --text-3: #9ca3af;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --pass: #16a34a;
+      --pass-bg: #ecfdf5;
+      --pass-border: #86efac;
+      --pass-text: #166534;
+      --block: #dc2626;
+      --block-bg: #fef2f2;
+      --block-border: #fca5a5;
+      --block-text: #991b1b;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --sell-pass: #ea580c;
+      --sell-pass-bg: #fff7ed;
+      --sell-pass-border: #fdba74;
+      --sell-pass-text: #9a3412;
+      --shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --surface: #181b21;
+      --surface-2: #20242c;
+      --border: #2c313c;
+      --text: #f3f4f6;
+      --text-2: #9ca3af;
+      --text-3: #6b7280;
+      --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --pass: #22c55e;
+      --pass-bg: rgba(22, 163, 74, 0.14);
+      --pass-border: rgba(34, 197, 94, 0.42);
+      --pass-text: #86efac;
+      --block: #ef4444;
+      --block-bg: rgba(220, 38, 38, 0.14);
+      --block-border: rgba(239, 68, 68, 0.42);
+      --block-text: #fca5a5;
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.4);
+      --warn-text: #fcd34d;
+      --sell-pass: #f97316;
+      --sell-pass-bg: rgba(249, 115, 22, 0.15);
+      --sell-pass-border: rgba(249, 115, 22, 0.45);
+      --sell-pass-text: #fdba74;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(12px + var(--safe-top)) 14px calc(92px + var(--safe-bottom));
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 2px 2px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .tab-btn.active.sell-tab {
+      background: var(--sell-pass);
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+    }
+    .badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(156, 163, 175, 0.2);
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-btn.active .badge {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    /* Status Gate Card */
+    .gate-card {
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .gate-card.state-block {
+      background: var(--block-bg);
+      border-color: var(--block-border);
+    }
+    .gate-card.state-pass {
+      background: var(--pass-bg);
+      border-color: var(--pass-border);
+    }
+    .gate-card.state-sell-pass {
+      background: var(--sell-pass-bg);
+      border-color: var(--sell-pass-border);
+    }
+    .gate-card.state-empty {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .gate-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .gate-status {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+    .state-block .gate-status { color: var(--block-text); }
+    .state-pass .gate-status { color: var(--pass-text); }
+    .state-sell-pass .gate-status { color: var(--sell-pass-text); }
+    .state-empty .gate-status { color: var(--warn-text); }
+
+    .gate-sub {
+      font-size: 13px;
+      margin-top: 4px;
+      color: var(--text-2);
+    }
+    .state-block .gate-sub { color: var(--block-text); opacity: 0.88; }
+    .state-pass .gate-sub { color: var(--pass-text); opacity: 0.9; }
+    .state-sell-pass .gate-sub { color: var(--sell-pass-text); opacity: 0.9; }
+    .state-empty .gate-sub { color: var(--warn-text); opacity: 0.9; }
+
+    .gate-counter {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .gate-num {
+      font-size: 26px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .state-block .gate-num { color: var(--block); }
+    .state-pass .gate-num { color: var(--pass); }
+    .state-sell-pass .gate-num { color: var(--sell-pass); }
+    .state-empty .gate-num { color: var(--warn); }
+
+    .gate-num-label {
+      font-size: 11px;
+      color: var(--text-2);
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(128, 128, 128, 0.16);
+      margin-top: 12px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+    .state-block .progress-fill { background: var(--block); }
+    .state-pass .progress-fill { background: var(--pass); }
+    .state-sell-pass .progress-fill { background: var(--sell-pass); }
+    .state-empty .progress-fill { background: var(--warn); }
+
+    .threshold-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(128, 128, 128, 0.25);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .threshold-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 3px 5px;
+    }
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+    .step-btn:active {
+      transform: scale(0.92);
+    }
+    .step-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .step-val {
+      min-width: 60px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+    .quick-all-btn {
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    /* Stock Info Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .link-btn.danger {
+      color: var(--block);
+    }
+
+    .stock-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .price-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11px;
+      color: var(--text-2);
+      font-weight: 600;
+    }
+    .input, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .input:focus, .textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+    .textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+    .risk-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 12px;
+      color: var(--text-2);
+      flex-wrap: wrap;
+    }
+    .risk-pill {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .risk-good { color: var(--pass); }
+    .risk-bad { color: var(--block); }
+    .risk-mid { color: var(--warn); }
+
+    /* Section Toolbar */
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 2px 8px;
+      gap: 8px;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-2);
+    }
+    .section-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Checklist Items */
+    .rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .rule-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+    .rule-item:active {
+      transform: scale(0.985);
+    }
+    .rule-item.checked {
+      border-color: var(--pass);
+      background: var(--pass-bg);
+    }
+    .rule-item.checked.sell-mode {
+      border-color: var(--sell-pass);
+      background: var(--sell-pass-bg);
+    }
+    .rule-item.edit-mode {
+      cursor: default;
+    }
+    .rule-item.edit-mode:active {
+      transform: none;
+    }
+
+    .checkbox-ui {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+      transition: all 0.16s ease;
+      color: transparent;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .rule-item.checked .checkbox-ui {
+      background: var(--pass);
+      border-color: var(--pass);
+      color: #fff;
+    }
+    .rule-item.checked.sell-mode .checkbox-ui {
+      background: var(--sell-pass);
+      border-color: var(--sell-pass);
+      color: #fff;
+    }
+
+    .rule-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .rule-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rule-index {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .rule-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+    .rule-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--block-bg);
+      color: var(--block);
+      border: 1px solid var(--block-border);
+    }
+    .rule-note {
+      font-size: 13px;
+      color: var(--text-2);
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .edit-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn.danger {
+      color: var(--block);
+      border-color: var(--block-border);
+      background: var(--block-bg);
+    }
+    .mini-btn.req-on {
+      color: var(--block);
+      border-color: var(--block-border);
+      background: var(--block-bg);
+    }
+
+    .add-rule-btn {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .add-rule-btn:active {
+      transform: scale(0.985);
+    }
+
+    .helper-tip {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + var(--safe-bottom));
+      z-index: 20;
+    }
+    .bottom-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      flex: 0 0 auto;
+      padding: 12px 15px;
+    }
+    .btn-main {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-main.pass {
+      background: var(--pass);
+    }
+    .btn-main.sell-pass {
+      background: var(--sell-pass);
+    }
+    .btn-main.blocked {
+      background: var(--text-2);
+    }
+
+    /* History Tab */
+    .history-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-2);
+      margin-top: 2px;
+    }
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow);
+    }
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .history-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .status-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .chip-buy-ok { background: var(--pass-bg); color: var(--pass-text); }
+    .chip-sell-ok { background: var(--sell-pass-bg); color: var(--sell-pass-text); }
+    .chip-no { background: var(--block-bg); color: var(--block-text); }
+    .history-meta {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-top: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .history-rules {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--text-2);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Empty State */
+    .empty-box {
+      text-align: center;
+      padding: 36px 18px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--text-2);
+    }
+    .empty-box p {
+      margin: 6px 0 14px;
+      font-size: 13px;
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 0;
+    }
+    .modal-mask.open {
+      display: flex;
+    }
+    @media (min-width: 560px) {
+      .modal-mask {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+    .modal-sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(18px + var(--safe-bottom));
+      box-shadow: 0 -6px 28px rgba(0, 0, 0, 0.25);
+    }
+    @media (min-width: 560px) {
+      .modal-sheet {
+        border-radius: 18px;
+        padding: 20px;
+      }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      gap: 10px;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--block);
+      flex-shrink: 0;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(17, 24, 39, 0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">✓</div>
+        <div class="brand-title">股票买卖门禁</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeBtn" type="button" title="切换深浅主题">🌙</button>
+        <button class="icon-btn" id="settingsBtn" type="button">备份/导入</button>
+      </div>
+    </header>
+
+    <!-- Mode Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="buy" type="button">买入标准 <span class="badge" id="buyBadge">0/5</span></button>
+      <button class="tab-btn sell-tab" data-tab="sell" type="button">卖出标准 <span class="badge" id="sellBadge">0/1</span></button>
+      <button class="tab-btn" data-tab="history" type="button">记录 <span class="badge" id="histBadge">0</span></button>
+    </nav>
+
+    <!-- Checklist View (Buy / Sell) -->
+    <main id="checkView">
+      <!-- Gate Banner -->
+      <section class="gate-card state-block" id="gateCard">
+        <div class="gate-top">
+          <div>
+            <div class="gate-status" id="gateStatus">⛔ 暂不允许买入</div>
+            <div class="gate-sub" id="gateSub">还差 5 项标准未满足</div>
+          </div>
+          <div class="gate-counter">
+            <div class="gate-num" id="gateNum">0 / 5</div>
+            <div class="gate-num-label" id="gateNumLabel">达标门槛</div>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+        </div>
+        <div class="threshold-bar">
+          <span class="threshold-label" id="thresholdLabel">达到几项标准放行：</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <div class="stepper">
+              <button class="step-btn" id="thMinus" type="button" aria-label="减少门槛">−</button>
+              <span class="step-val" id="thValue">5 项</span>
+              <button class="step-btn" id="thPlus" type="button" aria-label="增加门槛">+</button>
+            </div>
+            <button class="quick-all-btn" id="thAllBtn" type="button">全满足</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stock & Risk Optional Card -->
+      <section class="card">
+        <div class="card-header">
+          <div class="card-title">📌 标的与风控速算 <span style="font-size:11px;font-weight:500;color:var(--text-3)">(选填)</span></div>
+          <button class="link-btn" id="toggleStockBtn" type="button">展开价格</button>
+        </div>
+        <div class="stock-grid">
+          <div class="field">
+            <input class="input" id="stockNameInput" type="text" placeholder="输入股票名称或代码（如：600519 贵州茅台）" />
+          </div>
+          <div id="pricePanel" class="hidden">
+            <div class="price-row">
+              <div class="field">
+                <label for="entryPrice">计划买价</label>
+                <input class="input" id="entryPrice" type="number" step="0.01" inputmode="decimal" placeholder="10.00" />
+              </div>
+              <div class="field">
+                <label for="stopPrice">止损价</label>
+                <input class="input" id="stopPrice" type="number" step="0.01" inputmode="decimal" placeholder="9.50" />
+              </div>
+              <div class="field">
+                <label for="targetPrice">目标价</label>
+                <input class="input" id="targetPrice" type="number" step="0.01" inputmode="decimal" placeholder="11.50" />
+              </div>
+            </div>
+            <div class="risk-strip" id="riskStrip">
+              <span>填价格自动算止损幅度与盈亏比</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rule List Toolbar -->
+      <div class="section-bar">
+        <div class="section-title" id="listHeading">我的买入标准（共 5 项）</div>
+        <div class="section-actions">
+          <button class="pill-btn" id="editModeBtn" type="button">✎ 编辑标准</button>
+        </div>
+      </div>
+
+      <!-- Rules Container -->
+      <div class="rule-list" id="ruleList"></div>
+
+      <!-- Add Rule Button -->
+      <button class="add-rule-btn" id="addRuleBtn" type="button">＋ 添加一条自己的标准</button>
+
+      <!-- Quick Clear Sample Tip -->
+      <div class="helper-tip" id="sampleTip">
+        <span>当前为默认示例标准，可点「编辑标准」修改或一键清空重填。</span>
+        <button class="link-btn danger" id="clearAllRulesBtn" type="button" style="flex-shrink:0;">清空重填</button>
+      </div>
+    </main>
+
+    <!-- History View -->
+    <main id="historyView" class="hidden">
+      <div class="history-stats" id="historyStats"></div>
+      <div class="section-bar" style="margin-top:4px;">
+        <div class="section-title">核对历史（便于复盘守纪率）</div>
+        <div class="section-actions">
+          <button class="pill-btn" id="exportCsvBtn" type="button">导出 CSV</button>
+          <button class="pill-btn" id="clearHistoryBtn" type="button" style="color:var(--block);">清空</button>
+        </div>
+      </div>
+      <div id="historyList"></div>
+    </main>
+  </div>
+
+  <!-- Fixed Bottom Bar (Check View Only) -->
+  <div class="bottom-bar" id="bottomBar">
+    <div class="bottom-inner">
+      <button class="btn btn-ghost" id="resetChecksBtn" type="button">↺ 重置勾选</button>
+      <button class="btn btn-main blocked" id="saveRecordBtn" type="button">先完成达标勾选</button>
+    </div>
+  </div>
+
+  <!-- Add / Edit Rule Modal -->
+  <div class="modal-mask" id="ruleModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="ruleModalTitle">添加标准</div>
+        <button class="close-btn" id="closeRuleModal" type="button">×</button>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label for="ruleTitleInput">标准内容（建议写成只能答“是/否”的明确条件）</label>
+        <input class="input" id="ruleTitleInput" type="text" placeholder="例如：股价站在20日均线上方且均线向上" maxlength="80" />
+      </div>
+      <div class="field">
+        <label for="ruleNoteInput">补充细则 / 量化备注（选填）</label>
+        <textarea class="textarea" id="ruleNoteInput" placeholder="例如：14:50 尾盘确认，乖离率不超过 5%" maxlength="200"></textarea>
+      </div>
+      <label class="switch-row">
+        <div>
+          <div style="font-size:14px;font-weight:700;">设为一票否决（必选项）</div>
+          <div style="font-size:12px;color:var(--text-2);">开启后，即使达到总项数门槛，此条未勾仍拦截</div>
+        </div>
+        <input type="checkbox" id="ruleReqInput" />
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="cancelRuleModal" type="button" style="flex:1;">取消</button>
+        <button class="btn btn-main" id="confirmRuleModal" type="button" style="flex:1.4;">保存标准</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup / Import Modal -->
+  <div class="modal-mask" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title">备份与跨设备同步</div>
+        <button class="close-btn" id="closeSettingsModal" type="button">×</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-2);margin:0 0 10px;">
+        所有标准和记录默认保存在本机浏览器中。你可以在电脑上填好标准，复制下方配置发微信到手机粘贴导入。
+      </p>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <button class="btn btn-main" id="copyConfigBtn" type="button" style="flex:1;padding:10px;font-size:14px;">复制当前配置</button>
+        <button class="btn btn-ghost" id="downloadJsonBtn" type="button" style="flex:1;padding:10px;font-size:14px;">下载 JSON 备份</button>
+      </div>
+      <div class="field">
+        <label for="importTextarea">粘贴配置 JSON 以导入（会覆盖当前标准列表）</label>
+        <textarea class="textarea" id="importTextarea" placeholder='把复制的配置 JSON 粘贴到这里，点下方“导入配置”'></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="restoreDefaultBtn" type="button" style="flex:1;font-size:13px;">恢复默认示例</button>
+        <button class="btn btn-main" id="importConfigBtn" type="button" style="flex:1.3;">导入配置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'stock_trade_gate_v1';
+
+      function uid() {
+        return 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function createDefaultState() {
+        return {
+          version: 1,
+          theme: 'auto',
+          activeTab: 'buy',
+          isSampleDismissed: false,
+          stock: { name: '', entry: '', stop: '', target: '', showPrices: false },
+          modes: {
+            buy: {
+              threshold: 5,
+              rules: [
+                { id: uid(), title: '趋势向上：股价在关键均线上方', note: '示例：站稳 20 日均线且均线拐头向上', required: false, checked: false },
+                { id: uid(), title: '买点位置合适：不追高、靠近支撑或刚突破', note: '示例：回踩支撑 3% 内，或放量突破前高', required: false, checked: false },
+                { id: uid(), title: '量能与大盘/板块配合', note: '示例：成交量放大，且大盘未破位大跌', required: false, checked: false },
+                { id: uid(), title: '已设好止损位且盈亏比合理', note: '示例：止损幅度可控，盈亏比 ≥ 2:1', required: true, checked: false },
+                { id: uid(), title: '仓位合规、非情绪化下单', note: '示例：单只仓位不超上限，不是急着回本', required: false, checked: false }
+              ]
+            },
+            sell: {
+              threshold: 1,
+              rules: [
+                { id: uid(), title: '跌破预设止损价', note: '触发止损无条件执行，不幻想反弹', required: false, checked: false },
+                { id: uid(), title: '达到目标止盈位或出现放量滞涨/破位', note: '分批兑现或清仓锁定利润', required: false, checked: false },
+                { id: uid(), title: '买入核心逻辑已经证伪或出重大利空', note: '基本面/政策面反转，立刻离场', required: false, checked: false }
+              ]
+            }
+          },
+          history: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.modes || !parsed.modes.buy || !parsed.modes.sell) {
+            return createDefaultState();
+          }
+          parsed.stock = Object.assign({ name: '', entry: '', stop: '', target: '', showPrices: false }, parsed.stock || {});
+          parsed.history = Array.isArray(parsed.history) ? parsed.history : [];
+          return parsed;
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let editMode = false;
+      let editingRuleId = null;
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('保存失败：浏览器存储空间不足');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function vibrate(ms) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch (_) {}
+        }
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function applyTheme() {
+        let mode = state.theme;
+        if (mode === 'auto') {
+          mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', mode);
+        document.getElementById('themeBtn').textContent = mode === 'dark' ? '☀️' : '🌙';
+        const meta = document.getElementById('themeColorMeta');
+        if (meta) meta.setAttribute('content', mode === 'dark' ? '#0f1115' : '#f4f5f7');
+      }
+
+      function evaluateMode(modeKey) {
+        const m = state.modes[modeKey];
+        const total = m.rules.length;
+        const checkedCount = m.rules.filter(r => r.checked).length;
+        const threshold = total === 0 ? 0 : Math.min(Math.max(1, m.threshold), total);
+        if (total > 0 && m.threshold !== threshold) {
+          m.threshold = threshold;
+        }
+        const missingRequired = m.rules.filter(r => r.required && !r.checked);
+        const passed = total > 0 && checkedCount >= threshold && missingRequired.length === 0;
+        const remain = Math.max(0, threshold - checkedCount);
+        const pct = threshold > 0 ? Math.min(100, Math.round((checkedCount / threshold) * 100)) : 0;
+        return { total, checkedCount, threshold, missingRequired, passed, remain, pct };
+      }
+
+      function calcRisk() {
+        const entry = parseFloat(state.stock.entry);
+        const stop = parseFloat(state.stock.stop);
+        const target = parseFloat(state.stock.target);
+        const strip = document.getElementById('riskStrip');
+
+        if (!(entry > 0) || (!(stop > 0) && !(target > 0))) {
+          strip.innerHTML = '<span>填价格自动算止损幅度与盈亏比</span>';
+          return null;
+        }
+
+        const parts = [];
+        let stopPct = null;
+        let rewardPct = null;
+        let rr = null;
+
+        if (stop > 0) {
+          stopPct = ((stop - entry) / entry) * 100;
+          const cls = stop >= entry ? 'risk-bad' : (Math.abs(stopPct) <= 8 ? 'risk-good' : 'risk-mid');
+          parts.push(`<span>止损幅度：<strong class="risk-pill ${cls}">${stopPct.toFixed(2)}%</strong></span>`);
+        }
+        if (target > 0) {
+          rewardPct = ((target - entry) / entry) * 100;
+          const cls = rewardPct > 0 ? 'risk-good' : 'risk-bad';
+          parts.push(`<span>预期收益：<strong class="risk-pill ${cls}">${rewardPct > 0 ? '+' : ''}${rewardPct.toFixed(2)}%</strong></span>`);
+        }
+        if (stop > 0 && target > 0 && entry > stop && target > entry) {
+          rr = (target - entry) / (entry - stop);
+          const cls = rr >= 2 ? 'risk-good' : (rr >= 1.5 ? 'risk-mid' : 'risk-bad');
+          parts.push(`<span>盈亏比：<strong class="risk-pill ${cls}">${rr.toFixed(2)} : 1</strong></span>`);
+        }
+        strip.innerHTML = parts.join('');
+        return { stopPct, rewardPct, rr };
+      }
+
+      function renderTabs() {
+        const buyEval = evaluateMode('buy');
+        const sellEval = evaluateMode('sell');
+        document.getElementById('buyBadge').textContent = `${buyEval.checkedCount}/${buyEval.threshold}`;
+        document.getElementById('sellBadge').textContent = `${sellEval.checkedCount}/${sellEval.threshold}`;
+        document.getElementById('histBadge').textContent = String(state.history.length);
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+        });
+
+        const isHist = state.activeTab === 'history';
+        document.getElementById('checkView').classList.toggle('hidden', isHist);
+        document.getElementById('bottomBar').classList.toggle('hidden', isHist);
+        document.getElementById('historyView').classList.toggle('hidden', !isHist);
+      }
+
+      function renderCheckView() {
+        if (state.activeTab === 'history') return;
+        const modeKey = state.activeTab;
+        const isBuy = modeKey === 'buy';
+        const m = state.modes[modeKey];
+        const ev = evaluateMode(modeKey);
+
+        // Gate card
+        const gateCard = document.getElementById('gateCard');
+        const gateStatus = document.getElementById('gateStatus');
+        const gateSub = document.getElementById('gateSub');
+        const gateNum = document.getElementById('gateNum');
+        const gateNumLabel = document.getElementById('gateNumLabel');
+        const progressFill = document.getElementById('progressFill');
+        const saveBtn = document.getElementById('saveRecordBtn');
+
+        gateCard.className = 'gate-card';
+        if (ev.total === 0) {
+          gateCard.classList.add('state-empty');
+          gateStatus.textContent = `尚未设置${isBuy ? '买入' : '卖出'}标准`;
+          gateSub.textContent = '点击下方“添加一条自己的标准”开始填写';
+          gateNum.textContent = '0 / 0';
+          gateNumLabel.textContent = '无标准';
+          progressFill.style.width = '0%';
+          saveBtn.className = 'btn btn-main blocked';
+          saveBtn.textContent = '请先添加标准';
+        } else if (ev.passed) {
+          gateCard.classList.add(isBuy ? 'state-pass' : 'state-sell-pass');
+          gateStatus.textContent = isBuy ? '✅ 达标，允许买入' : '🔔 触发卖出条件，果断执行';
+          gateSub.textContent = isBuy
+            ? `已满足 ${ev.checkedCount} 项（门槛 ${ev.threshold} 项），所有必选项已通过`
+            : `已触发 ${ev.checkedCount} 项卖出规则（门槛 ${ev.threshold} 项）`;
+          gateNum.textContent = `${ev.checkedCount} / ${ev.threshold}`;
+          gateNumLabel.textContent = `共 ${ev.total} 项标准`;
+          progressFill.style.width = '100%';
+          saveBtn.className = `btn btn-main ${isBuy ? 'pass' : 'sell-pass'}`;
+          saveBtn.textContent = isBuy ? '✅ 记录本次允许买入' : '🔔 记录本次卖出信号';
+        } else {
+          gateCard.classList.add('state-block');
+          gateStatus.textContent = isBuy ? '⛔ 暂不允许买入' : '⏸ 暂未触发卖出';
+          if (ev.remain > 0 && ev.missingRequired.length > 0) {
+            gateSub.textContent = `还差 ${ev.remain} 项达标，且有 ${ev.missingRequired.length} 项“一票否决”未满足`;
+          } else if (ev.missingRequired.length > 0) {
+            gateSub.textContent = `项数已够，但必选项「${ev.missingRequired[0].title}」未满足，禁止放行`;
+          } else {
+            gateSub.textContent = isBuy
+              ? `还差 ${ev.remain} 项标准未满足（需至少达标 ${ev.threshold} 项）`
+              : `还差 ${ev.remain} 项达到卖出触发门槛`;
+          }
+          gateNum.textContent = `${ev.checkedCount} / ${ev.threshold}`;
+          gateNumLabel.textContent = `共 ${ev.total} 项标准`;
+          progressFill.style.width = `${ev.pct}%`;
+          saveBtn.className = 'btn btn-main blocked';
+          saveBtn.textContent = isBuy ? '记录为“未达标放弃”' : '记录为“继续持有观察”';
+        }
+
+        // Threshold controls
+        document.getElementById('thresholdLabel').textContent = isBuy ? '买入达标门槛：' : '卖出触发门槛：';
+        document.getElementById('thValue').textContent = ev.total === 0 ? '0 项' : `${ev.threshold} 项`;
+        document.getElementById('thMinus').disabled = ev.threshold <= 1;
+        document.getElementById('thPlus').disabled = ev.threshold >= ev.total;
+        const thAllBtn = document.getElementById('thAllBtn');
+        thAllBtn.textContent = isBuy ? '全部满足' : '任一触发(1项)';
+        thAllBtn.disabled = ev.total === 0;
+
+        // Stock fields
+        const nameInput = document.getElementById('stockNameInput');
+        if (nameInput.value !== state.stock.name) nameInput.value = state.stock.name;
+        const entryInput = document.getElementById('entryPrice');
+        if (entryInput.value !== state.stock.entry) entryInput.value = state.stock.entry;
+        const stopInput = document.getElementById('stopPrice');
+        if (stopInput.value !== state.stock.stop) stopInput.value = state.stock.stop;
+        const targetInput = document.getElementById('targetPrice');
+        if (targetInput.value !== state.stock.target) targetInput.value = state.stock.target;
+
+        document.getElementById('pricePanel').classList.toggle('hidden', !state.stock.showPrices);
+        document.getElementById('toggleStockBtn').textContent = state.stock.showPrices ? '收起价格' : '展开价格';
+        calcRisk();
+
+        // Heading & edit button
+        document.getElementById('listHeading').textContent = `我的${isBuy ? '买入' : '卖出'}标准（共 ${ev.total} 项）`;
+        const editBtn = document.getElementById('editModeBtn');
+        editBtn.classList.toggle('active', editMode);
+        editBtn.textContent = editMode ? '✓ 完成编辑' : '✎ 编辑标准';
+
+        // Sample helper tip
+        document.getElementById('sampleTip').classList.toggle('hidden', state.isSampleDismissed || ev.total === 0);
+
+        // Rule list
+        const listEl = document.getElementById('ruleList');
+        if (ev.total === 0) {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <div style="font-size:28px;">📝</div>
+              <div style="font-weight:700;margin-top:4px;color:var(--text);">还没有${isBuy ? '买入' : '卖出'}标准</div>
+              <p>点下面按钮添加你自己的交易规则，例如填 5 条标准并设门槛为 5 项。</p>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = m.rules.map((r, idx) => {
+          const checkedCls = r.checked ? 'checked' : '';
+          const modeCls = isBuy ? '' : 'sell-mode';
+          const editCls = editMode ? 'edit-mode' : '';
+          return `
+            <div class="rule-item ${checkedCls} ${modeCls} ${editCls}" data-id="${escapeHtml(r.id)}">
+              ${editMode ? '' : `<div class="checkbox-ui">${r.checked ? '✓' : ''}</div>`}
+              <div class="rule-body">
+                <div class="rule-head">
+                  <span class="rule-index">#${idx + 1}</span>
+                  <span class="rule-title">${escapeHtml(r.title)}</span>
+                  ${r.required ? '<span class="rule-tag">一票否决</span>' : ''}
+                </div>
+                ${r.note ? `<div class="rule-note">${escapeHtml(r.note)}</div>` : ''}
+                ${editMode ? `
+                  <div class="edit-controls">
+                    <button class="mini-btn" data-action="edit" data-id="${escapeHtml(r.id)}" type="button">修改文字</button>
+                    <button class="mini-btn ${r.required ? 'req-on' : ''}" data-action="req" data-id="${escapeHtml(r.id)}" type="button">${r.required ? '取消必选' : '设为必选'}</button>
+                    <button class="mini-btn" data-action="up" data-id="${escapeHtml(r.id)}" type="button" ${idx === 0 ? 'disabled style="opacity:0.4"' : ''}>↑</button>
+                    <button class="mini-btn" data-action="down" data-id="${escapeHtml(r.id)}" type="button" ${idx === ev.total - 1 ? 'disabled style="opacity:0.4"' : ''}>↓</button>
+                    <button class="mini-btn danger" data-action="del" data-id="${escapeHtml(r.id)}" type="button">删除</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderHistoryView() {
+        if (state.activeTab !== 'history') return;
+        const h = state.history;
+        const buyPassed = h.filter(x => x.mode === 'buy' && x.passed).length;
+        const buyBlocked = h.filter(x => x.mode === 'buy' && !x.passed).length;
+        const sellTriggered = h.filter(x => x.mode === 'sell' && x.passed).length;
+
+        document.getElementById('historyStats').innerHTML = `
+          <div class="stat-box">
+            <div class="stat-num" style="color:var(--pass);">${buyPassed}</div>
+            <div class="stat-lbl">达标买入</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" style="color:var(--block);">${buyBlocked}</div>
+            <div class="stat-lbl">拦截放弃</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" style="color:var(--sell-pass);">${sellTriggered}</div>
+            <div class="stat-lbl">触发卖出</div>
+          </div>
+        `;
+
+        const listEl = document.getElementById('historyList');
+        if (h.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-box">
+              <div style="font-size:28px;">📊</div>
+              <div style="font-weight:700;margin-top:4px;color:var(--text);">暂无核对记录</div>
+              <p>每次买卖前勾选完标准，点底部「记录」按钮即可自动留档，方便以后复盘统计胜率。</p>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = h.map(item => {
+          const isBuy = item.mode === 'buy';
+          const chipCls = item.passed ? (isBuy ? 'chip-buy-ok' : 'chip-sell-ok') : 'chip-no';
+          const chipTxt = item.passed
+            ? (isBuy ? '✅ 允许买入' : '🔔 触发卖出')
+            : (isBuy ? '⛔ 未达标拦截' : '⏸ 暂不卖出');
+          const priceMeta = [];
+          if (item.entry) priceMeta.push(`买价 ${item.entry}`);
+          if (item.stop) priceMeta.push(`止损 ${item.stop}`);
+          if (item.target) priceMeta.push(`目标 ${item.target}`);
+          if (item.rr) priceMeta.push(`盈亏比 ${item.rr}:1`);
+
+          return `
+            <div class="history-item">
+              <div class="history-top">
+                <div class="history-name">${escapeHtml(item.stockName || '未填标的')}</div>
+                <span class="status-chip ${chipCls}">${chipTxt}</span>
+              </div>
+              <div class="history-meta">
+                <span>${escapeHtml(item.time)}</span>
+                <span>满足 ${item.checkedCount}/${item.threshold}（共${item.total}项）</span>
+                ${priceMeta.length ? `<span>${escapeHtml(priceMeta.join(' · '))}</span>` : ''}
+              </div>
+              <div class="history-rules">
+                ${(item.snapshot || []).map(r => `<div>${r.checked ? '✅' : '⬜'} ${escapeHtml(r.title)}${r.required ? ' [必选]' : ''}</div>`).join('')}
+              </div>
+              <div style="text-align:right;margin-top:6px;">
+                <button class="link-btn danger" data-del-hist="${escapeHtml(item.id)}" type="button" style="font-size:12px;">删除记录</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        applyTheme();
+        renderTabs();
+        renderCheckView();
+        renderHistoryView();
+      }
+
+      // Modal Helpers
+      function openRuleModal(ruleId) {
+        editingRuleId = ruleId || null;
+        const mode = state.modes[state.activeTab];
+        const titleEl = document.getElementById('ruleModalTitle');
+        const inputTitle = document.getElementById('ruleTitleInput');
+        const inputNote = document.getElementById('ruleNoteInput');
+        const inputReq = document.getElementById('ruleReqInput');
+
+        if (editingRuleId) {
+          const rule = mode.rules.find(r => r.id === editingRuleId);
+          if (!rule) return;
+          titleEl.textContent = '修改标准';
+          inputTitle.value = rule.title;
+          inputNote.value = rule.note || '';
+          inputReq.checked = !!rule.required;
+        } else {
+          titleEl.textContent = `添加${state.activeTab === 'buy' ? '买入' : '卖出'}标准`;
+          inputTitle.value = '';
+          inputNote.value = '';
+          inputReq.checked = false;
+        }
+        document.getElementById('ruleModal').classList.add('open');
+        setTimeout(() => inputTitle.focus(), 80);
+      }
+
+      function closeRuleModal() {
+        document.getElementById('ruleModal').classList.remove('open');
+        editingRuleId = null;
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          editMode = false;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        state.theme = cur === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Threshold Stepper
+      document.getElementById('thMinus').addEventListener('click', () => {
+        const m = state.modes[state.activeTab];
+        if (m.threshold > 1) {
+          m.threshold--;
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('thPlus').addEventListener('click', () => {
+        const m = state.modes[state.activeTab];
+        if (m.threshold < m.rules.length) {
+          m.threshold++;
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('thAllBtn').addEventListener('click', () => {
+        const m = state.modes[state.activeTab];
+        if (m.rules.length === 0) return;
+        m.threshold = state.activeTab === 'buy' ? m.rules.length : 1;
+        saveState();
+        renderAll();
+        showToast(state.activeTab === 'buy' ? `已设为全部 ${m.rules.length} 项都满足才买` : '已设为满足任意 1 项即卖出');
+      });
+
+      // Stock inputs
+      document.getElementById('toggleStockBtn').addEventListener('click', () => {
+        state.stock.showPrices = !state.stock.showPrices;
+        saveState();
+        renderCheckView();
+      });
+      ['stockNameInput', 'entryPrice', 'stopPrice', 'targetPrice'].forEach(id => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const map = { stockNameInput: 'name', entryPrice: 'entry', stopPrice: 'stop', targetPrice: 'target' };
+          state.stock[map[id]] = e.target.value;
+          saveState();
+          calcRisk();
+        });
+      });
+
+      // Edit mode toggle
+      document.getElementById('editModeBtn').addEventListener('click', () => {
+        editMode = !editMode;
+        renderCheckView();
+      });
+
+      // Rule list delegation
+      document.getElementById('ruleList').addEventListener('click', (e) => {
+        const actionBtn = e.target.closest('[data-action]');
+        const m = state.modes[state.activeTab];
+
+        if (actionBtn) {
+          e.stopPropagation();
+          const id = actionBtn.dataset.id;
+          const act = actionBtn.dataset.action;
+          const idx = m.rules.findIndex(r => r.id === id);
+          if (idx === -1) return;
+
+          if (act === 'edit') {
+            openRuleModal(id);
+          } else if (act === 'req') {
+            m.rules[idx].required = !m.rules[idx].required;
+            state.isSampleDismissed = true;
+            saveState();
+            renderAll();
+          } else if (act === 'up' && idx > 0) {
+            const tmp = m.rules[idx - 1];
+            m.rules[idx - 1] = m.rules[idx];
+            m.rules[idx] = tmp;
+            saveState();
+            renderAll();
+          } else if (act === 'down' && idx < m.rules.length - 1) {
+            const tmp = m.rules[idx + 1];
+            m.rules[idx + 1] = m.rules[idx];
+            m.rules[idx] = tmp;
+            saveState();
+            renderAll();
+          } else if (act === 'del') {
+            if (confirm(`确定删除标准「${m.rules[idx].title}」吗？`)) {
+              m.rules.splice(idx, 1);
+              if (m.threshold > m.rules.length && m.rules.length > 0) {
+                m.threshold = m.rules.length;
+              }
+              state.isSampleDismissed = true;
+              saveState();
+              renderAll();
+              showToast('已删除');
+            }
+          }
+          return;
+        }
+
+        if (editMode) return;
+        const item = e.target.closest('.rule-item');
+        if (!item) return;
+        const id = item.dataset.id;
+        const rule = m.rules.find(r => r.id === id);
+        if (!rule) return;
+
+        const prevPassed = evaluateMode(state.activeTab).passed;
+        rule.checked = !rule.checked;
+        const nowPassed = evaluateMode(state.activeTab).passed;
+        vibrate(nowPassed && !prevPassed ? [25, 40, 35] : 12);
+        saveState();
+        renderAll();
+      });
+
+      // Add Rule
+      document.getElementById('addRuleBtn').addEventListener('click', () => openRuleModal(null));
+      document.getElementById('closeRuleModal').addEventListener('click', closeRuleModal);
+      document.getElementById('cancelRuleModal').addEventListener('click', closeRuleModal);
+      document.getElementById('ruleModal').addEventListener('click', (e) => {
+        if (e.target.id === 'ruleModal') closeRuleModal();
+      });
+
+      document.getElementById('confirmRuleModal').addEventListener('click', () => {
+        const title = document.getElementById('ruleTitleInput').value.trim();
+        const note = document.getElementById('ruleNoteInput').value.trim();
+        const required = document.getElementById('ruleReqInput').checked;
+        if (!title) {
+          showToast('请先填写标准内容');
+          document.getElementById('ruleTitleInput').focus();
+          return;
+        }
+        const m = state.modes[state.activeTab];
+        if (editingRuleId) {
+          const rule = m.rules.find(r => r.id === editingRuleId);
+          if (rule) {
+            rule.title = title;
+            rule.note = note;
+            rule.required = required;
+          }
+          showToast('标准已更新');
+        } else {
+          const wasAll = m.rules.length > 0 && m.threshold === m.rules.length;
+          m.rules.push({ id: uid(), title, note, required, checked: false });
+          if (state.activeTab === 'buy' && (wasAll || m.rules.length === 1)) {
+            m.threshold = m.rules.length;
+          } else if (m.threshold === 0) {
+            m.threshold = 1;
+          }
+          showToast('已添加新标准');
+        }
+        state.isSampleDismissed = true;
+        saveState();
+        closeRuleModal();
+        renderAll();
+      });
+
+      // Clear all sample rules
+      document.getElementById('clearAllRulesBtn').addEventListener('click', () => {
+        const modeName = state.activeTab === 'buy' ? '买入' : '卖出';
+        if (confirm(`确定清空当前所有${modeName}标准，全部由你自己重新填写吗？`)) {
+          state.modes[state.activeTab].rules = [];
+          state.modes[state.activeTab].threshold = 1;
+          state.isSampleDismissed = true;
+          saveState();
+          renderAll();
+          showToast(`已清空${modeName}标准，请点下方添加`);
+        }
+      });
+
+      // Reset checks
+      document.getElementById('resetChecksBtn').addEventListener('click', () => {
+        const m = state.modes[state.activeTab];
+        m.rules.forEach(r => { r.checked = false; });
+        state.stock.name = '';
+        state.stock.entry = '';
+        state.stock.stop = '';
+        state.stock.target = '';
+        saveState();
+        renderAll();
+        showToast('已重置勾选与标的');
+      });
+
+      // Save record
+      document.getElementById('saveRecordBtn').addEventListener('click', () => {
+        const modeKey = state.activeTab;
+        const m = state.modes[modeKey];
+        if (m.rules.length === 0) {
+          openRuleModal(null);
+          return;
+        }
+        const ev = evaluateMode(modeKey);
+        const risk = calcRisk();
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const timeStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+        state.history.unshift({
+          id: uid(),
+          mode: modeKey,
+          time: timeStr,
+          stockName: state.stock.name.trim(),
+          entry: state.stock.entry,
+          stop: state.stock.stop,
+          target: state.stock.target,
+          rr: risk && risk.rr ? risk.rr.toFixed(2) : '',
+          passed: ev.passed,
+          checkedCount: ev.checkedCount,
+          threshold: ev.threshold,
+          total: ev.total,
+          snapshot: m.rules.map(r => ({ title: r.title, checked: r.checked, required: r.required }))
+        });
+        if (state.history.length > 200) state.history.length = 200;
+
+        // Reset checks for next stock
+        m.rules.forEach(r => { r.checked = false; });
+        state.stock.name = '';
+        state.stock.entry = '';
+        state.stock.stop = '';
+        state.stock.target = '';
+        vibrate(25);
+        saveState();
+        renderAll();
+        showToast(ev.passed ? '已归档本次达标记录，并重置勾选' : '已归档本次拦截记录，守住纪律！');
+      });
+
+      // History Actions
+      document.getElementById('historyList').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-del-hist]');
+        if (!btn) return;
+        const id = btn.dataset.delHist;
+        state.history = state.history.filter(x => x.id !== id);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        if (state.history.length === 0) return;
+        if (confirm('确定清空全部历史核对记录吗？')) {
+          state.history = [];
+          saveState();
+          renderAll();
+          showToast('历史记录已清空');
+        }
+      });
+
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        if (state.history.length === 0) {
+          showToast('暂无记录可导出');
+          return;
+        }
+        const headers = ['时间', '方向', '标的', '结论', '满足数', '门槛数', '总标准数', '买价', '止损价', '目标价', '盈亏比', '勾选明细'];
+        const rows = state.history.map(item => [
+          item.time,
+          item.mode === 'buy' ? '买入' : '卖出',
+          item.stockName || '',
+          item.passed ? (item.mode === 'buy' ? '允许买入' : '触发卖出') : '未达标',
+          item.checkedCount,
+          item.threshold,
+          item.total,
+          item.entry || '',
+          item.stop || '',
+          item.target || '',
+          item.rr || '',
+          (item.snapshot || []).map(r => `${r.checked ? '[√]' : '[×]'}${r.title}`).join('；')
+        ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
+
+        const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `股票交易门禁记录_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('CSV 已下载');
+      });
+
+      // Settings / Backup Modal
+      function openSettings() {
+        document.getElementById('importTextarea').value = '';
+        document.getElementById('settingsModal').classList.add('open');
+      }
+      function closeSettings() {
+        document.getElementById('settingsModal').classList.remove('open');
+      }
+
+      document.getElementById('settingsBtn').addEventListener('click', openSettings);
+      document.getElementById('closeSettingsModal').addEventListener('click', closeSettings);
+      document.getElementById('settingsModal').addEventListener('click', (e) => {
+        if (e.target.id === 'settingsModal') closeSettings();
+      });
+
+      function buildExportPayload() {
+        return JSON.stringify({
+          version: 1,
+          modes: {
+            buy: {
+              threshold: state.modes.buy.threshold,
+              rules: state.modes.buy.rules.map(r => ({ title: r.title, note: r.note, required: !!r.required }))
+            },
+            sell: {
+              threshold: state.modes.sell.threshold,
+              rules: state.modes.sell.rules.map(r => ({ title: r.title, note: r.note, required: !!r.required }))
+            }
+          }
+        }, null, 2);
+      }
+
+      document.getElementById('copyConfigBtn').addEventListener('click', async () => {
+        const text = buildExportPayload();
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('配置已复制，可发到手机粘贴导入');
+        } catch (e) {
+          document.getElementById('importTextarea').value = text;
+          document.getElementById('importTextarea').select();
+          showToast('已填入下方文本框，请长按全选复制');
+        }
+      });
+
+      document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([buildExportPayload()], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `股票买卖标准配置_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('配置文件已下载');
+      });
+
+      document.getElementById('importConfigBtn').addEventListener('click', () => {
+        const raw = document.getElementById('importTextarea').value.trim();
+        if (!raw) {
+          showToast('请先粘贴配置 JSON');
+          return;
+        }
+        try {
+          const data = JSON.parse(raw);
+          if (!data || !data.modes || !data.modes.buy || !Array.isArray(data.modes.buy.rules)) {
+            throw new Error('invalid');
+          }
+          ['buy', 'sell'].forEach(key => {
+            if (data.modes[key] && Array.isArray(data.modes[key].rules)) {
+              const rules = data.modes[key].rules
+                .filter(r => r && String(r.title || '').trim())
+                .map(r => ({
+                  id: uid(),
+                  title: String(r.title).trim(),
+                  note: String(r.note || '').trim(),
+                  required: !!r.required,
+                  checked: false
+                }));
+              state.modes[key].rules = rules;
+              const th = parseInt(data.modes[key].threshold, 10);
+              state.modes[key].threshold = rules.length === 0 ? 1 : Math.min(Math.max(1, isNaN(th) ? rules.length : th), rules.length);
+            }
+          });
+          state.isSampleDismissed = true;
+          saveState();
+          closeSettings();
+          renderAll();
+          showToast('配置导入成功！');
+        } catch (e) {
+          showToast('配置格式不正确，请检查是否完整粘贴');
+        }
+      });
+
+      document.getElementById('restoreDefaultBtn').addEventListener('click', () => {
+        if (confirm('确定恢复为默认示例标准吗？（历史记录会保留）')) {
+          const def = createDefaultState();
+          state.modes = def.modes;
+          state.isSampleDismissed = false;
+          saveState();
+          closeSettings();
+          renderAll();
+          showToast('已恢复默认示例');
+        }
+      });
+
+      // Init
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
